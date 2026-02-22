@@ -1,0 +1,105 @@
+! ────────────────────────────────────────────
+! SW1
+! ────────────────────────────────────────────
+hostname SW1
+no ip domain-lookup
+! ── VLAN Database ──────────────────────────
+vlan 10
+name Sales
+vlan 20
+name Engineering
+vlan 30
+name Guest
+vlan 99
+name Native-Unused
+! ── Global: tag the native VLAN ────────────
+vlan dot1q tag native
+! ── Access Ports ───────────────────────────
+interface fa0/1
+description PC-Sales
+switchport mode access
+switchport access vlan 10
+switchport nonegotiate
+no shutdown
+interface fa0/2
+description PC-Guest
+switchport mode access
+switchport access vlan 30
+switchport nonegotiate
+no shutdown
+interface fa0/10
+description Kali-capture
+switchport mode access
+switchport access vlan 10
+switchport nonegotiate
+no shutdown
+! ── All other ports: access + hardened ─────
+! Move to unused VLAN to prevent VLAN 1 leakage
+interface range fa0/3 - 9
+description Unused
+switchport mode access
+switchport access vlan 99
+switchport nonegotiate
+shutdown
+interface range fa0/11 - 22
+description Unused
+switchport mode access
+switchport access vlan 99
+switchport nonegotiate
+shutdown
+! ── Trunk Ports ────────────────────────────
+interface fa0/24
+description Trunk-to-SW2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 99
+switchport trunk allowed vlan 10,20,30,99
+no shutdown
+end
+! ────────────────────────────────────────────
+! SW2
+! ────────────────────────────────────────────
+hostname SW2
+no ip domain-lookup
+! ── VLAN Database ──────────────────────────
+vlan 10
+name Sales
+vlan 20
+name Engineering
+vlan 30
+name Guest
+vlan 99
+name Native-Unused
+! ── Global: tag the native VLAN ────────────
+vlan dot1q tag native
+! ── Access Ports ───────────────────────────
+interface fa0/1
+description PC-Engineering
+switchport mode access
+switchport access vlan 20
+switchport nonegotiate
+no shutdown
+interface fa0/2
+description PC-Guest-2
+switchport mode access
+switchport access vlan 30
+switchport nonegotiate
+no shutdown
+! ── All other ports: access + hardened ─────
+interface range fa0/3 - 22
+description Unused
+switchport mode access
+switchport access vlan 99
+switchport nonegotiate
+shutdown
+! ── Trunk Ports ────────────────────────────
+interface fa0/24
+description Trunk-to-SW1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 99
+switchport trunk allowed vlan 10,20,30,99
+no shutdown
+end
