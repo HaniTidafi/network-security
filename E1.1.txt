@@ -1,105 +1,121 @@
-! ────────────────────────────────────────────
-! SW1
-! ────────────────────────────────────────────
-hostname SW1
+first switch
+===========================
+enable
+conf t
 no ip domain-lookup
-! ── VLAN Database ──────────────────────────
+line console 0
+ logging synchronous
+ exec-timeout 0 0
+ exit
 vlan 10
-name Sales
+ name Sales
+ exit
 vlan 20
-name Engineering
+ name Engineering
+ exit
 vlan 30
-name Guest
+ name Guest
+ exit
 vlan 99
-name Native-Unused
-! ── Global: tag the native VLAN ────────────
+ name Native-Unused
+ exit
 vlan dot1q tag native
-! ── Access Ports ───────────────────────────
-interface fa0/1
-description PC-Sales
-switchport mode access
-switchport access vlan 10
-switchport nonegotiate
-no shutdown
-interface fa0/2
-description PC-Guest
-switchport mode access
-switchport access vlan 30
-switchport nonegotiate
-no shutdown
-interface fa0/10
-description Kali-capture
-switchport mode access
-switchport access vlan 10
-switchport nonegotiate
-no shutdown
-! ── All other ports: access + hardened ─────
-! Move to unused VLAN to prevent VLAN 1 leakage
-interface range fa0/3 - 9
-description Unused
-switchport mode access
-switchport access vlan 99
-switchport nonegotiate
-shutdown
-interface range fa0/11 - 22
-description Unused
-switchport mode access
-switchport access vlan 99
-switchport nonegotiate
-shutdown
-! ── Trunk Ports ────────────────────────────
-interface fa0/24
+interface gi0/1
+ description PC-Sales
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ no shutdown
+ exit
+interface gi0/2
+ description PC-Guest
+ switchport mode access
+ switchport access vlan 30
+ switchport nonegotiate
+ no shutdown
+ exit
+interface gi0/3
+ description Kali-capture
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ no shutdown
+ exit
+
+interface range gi1/0 - 3, gi2/0 - 3, gi3/0 - 3
+ description Unused
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ shutdown
+
+interface gi0/0
 description Trunk-to-SW2
-switchport trunk encapsulation dot1q
-switchport mode trunk
-switchport nonegotiate
-switchport trunk native vlan 99
-switchport trunk allowed vlan 10,20,30,99
-no shutdown
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+ exit
+ 
 end
-! ────────────────────────────────────────────
-! SW2
-! ────────────────────────────────────────────
-hostname SW2
+write memory
+
+===========================
+second switch
+===========================
+enable
+conf t
 no ip domain-lookup
-! ── VLAN Database ──────────────────────────
+line console 0
+ logging synchronous
+ exec-timeout 0 0
+ exit
 vlan 10
-name Sales
+ name Sales
+ exit
 vlan 20
-name Engineering
+ name Engineering
+ exit
 vlan 30
-name Guest
+ name Guest
+ exit
 vlan 99
-name Native-Unused
-! ── Global: tag the native VLAN ────────────
+ name Native-Unused
+ exit
 vlan dot1q tag native
-! ── Access Ports ───────────────────────────
-interface fa0/1
-description PC-Engineering
-switchport mode access
-switchport access vlan 20
-switchport nonegotiate
-no shutdown
-interface fa0/2
-description PC-Guest-2
-switchport mode access
-switchport access vlan 30
-switchport nonegotiate
-no shutdown
-! ── All other ports: access + hardened ─────
-interface range fa0/3 - 22
-description Unused
-switchport mode access
-switchport access vlan 99
-switchport nonegotiate
-shutdown
-! ── Trunk Ports ────────────────────────────
-interface fa0/24
+interface gi0/1
+ description PC-Engineering
+ switchport mode access
+ switchport access vlan 20
+ switchport nonegotiate
+ no shutdown
+ exit
+interface gi0/2
+ description PC-Guest-2
+ switchport mode access
+ switchport access vlan 30
+ switchport nonegotiate
+ no shutdown
+ exit
+
+interface range gi1/0 - 3, gi2/0 - 3, gi3/0 - 3, gi0/3
+ description Unused
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ shutdown
+
+interface gi0/0
 description Trunk-to-SW1
-switchport trunk encapsulation dot1q
-switchport mode trunk
-switchport nonegotiate
-switchport trunk native vlan 99
-switchport trunk allowed vlan 10,20,30,99
-no shutdown
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+ exit
+ 
 end
+write memory
